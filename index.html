@@ -47,5 +47,158 @@ button{border:0;border-radius:10px;background:#ed3939;color:white;font-size:17px
 
 
 </body>
+  <script>
+const API = "https://pomidor-orders.dedede989.workers.dev";
+
+let products = [];
+let cart = {};
+
+async function loadProducts() {
+  const catalog = document.getElementById("catalog");
+  catalog.innerHTML = "<p>Загружаем каталог...</p>";
+
+  try {
+    const response = await fetch(API + "/api/products");
+    if (!response.ok) throw new Error("Ошибка загрузки");
+
+    const data = await response.json();
+    products = data.products || [];
+
+    render();
+  } catch (error) {
+    catalog.innerHTML = "<p>Не удалось загрузить каталог. Обновите страницу.</p>";
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+
+function render() {
+  const catalog = document.getElementById("catalog");
+
+  if (!products.length) {
+    catalog.innerHTML = "<p>Товаров пока нет.</p>";
+    return;
+  }
+
+  catalog.innerHTML = products.map(function(p) {
+    const id = String(p.id);
+    const image = p.image_url || "";
+
+    return `
+      <div class="item">
+        <img class="photo"
+          src="${escapeHTML(image)}"
+          alt="${escapeHTML(p.name)}"
+          onerror="this.style.display='none'">
+        <div class="info">
+          <div class="name">${escapeHTML(p.name)}</div>
+          <div class="price">${Number(p.price)} ₽ / кг</div>
+          <div class="controls">
+            <button onclick="change('${id}',-1)">−</button>
+            <span class="qty">${cart[id] || 0}</span>
+            <button onclick="change('${id}',1)">+</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  update();
+}
+
+function change(id, amount) {
+  cart[id] = Math.max(0, (cart[id] || 0) + amount);
+
+  if (!cart[id]) delete cart[id];
+
+  render();
+}
+
+function update() {
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+
+  const total = Object.entries(cart).reduce(function(sum, entry) {
+    const product = products.find(p => String(p.id) === entry[0]);
+    return sum + (product ? Number(product.price) * entry[1] : 0);
+  }, 0);
+
+  document.getElementById("count").textContent = count;
+  document.getElementById("total").textContent = total + " ₽";
+}
+
+async function showCart() {
+  const entries = Object.entries(cart);
+
+  if (!entries.length) {
+    alert("Корзина пуста");
+    return;
+  }
+
+  const name = prompt("Имя покупателя:");
+  if (!name || name.trim().length < 2) return;
+
+  const phone = prompt("Номер телефона:");
+  if (!phone || phone.trim().length < 5) return;
+
+  const address = prompt("Адрес доставки:");
+  if (!address || address.trim().length < 5) return;
+
+  const items = entries.map(function(entry) {
+    const product = products.find(p => String(p.id) === entry[0]);
+    return {
+      name: product.name,
+      qty: entry[1]
+    };
+  });
+
+  try {
+    const response = await fetch(API + "/api/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        customer: {
+          name: name.trim(),
+          phone: phone.trim(),
+          address: address.trim()
+        },
+        items: items
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Ошибка заказа");
+    }
+
+    alert("Заказ №" + data.orderId + " оформлен!");
+    cart = {};
+    render();
+
+    if (!data.notificationSent) {
+      alert("Заказ сохранён, но уведомление администратору не отправлено.");
+    }
+
+  } catch (error) {
+    alert("Ошибка: " + error.message);
+  }
+}
+
+loadProducts();
+</script>
+</body>
+</html>
 </html>
 
