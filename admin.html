@@ -1,1 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Помидор | Админ-панель</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#141519;color:white;font-family:Arial,sans-serif}
+h1{color:#ff4848}
+input{width:100%;padding:13px;margin:7px 0;background:#24262c;border:1px solid #444;color:white;border-radius:10px;font-size:16px}
+button{border:0;border-radius:10px;padding:12px;background:#ed3939;color:white;font-size:15px;margin:5px 3px}
+.card{background:#24262c;padding:15px;margin:12px 0;border-radius:14px}
+.small{color:#aaa;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<h1>🍅 Помидор</h1>
+<h2>Админ-панель</h2>
+
+<div id="login">
+  <p>Введите секретный ключ администратора</p>
+  <input id="key" type="password" placeholder="ADMIN_KEY">
+  <button onclick="login()">Войти</button>
+</div>
+
+<div id="panel" class="hidden">
+  <h3>Добавить товар</h3>
+  <input id="name" placeholder="Название товара">
+  <input id="price" type="number" placeholder="Цена">
+  <input id="image" placeholder="Ссылка на фотографию (https://...)">
+  <button onclick="addProduct()">Добавить товар</button>
+
+  <h3>Список товаров</h3>
+  <div id="products">Загрузка...</div>
+
+  <button onclick="logout()">Выйти</button>
+</div>
+
+<script>
+const API = "https://pomidor-orders.dedede989.workers.dev";
+let adminKey = "";
+
+async function api(path, method = "GET", data = null) {
+  const options = {
+    method: method,
+    headers: {
+      "Authorization": "Bearer " + adminKey,
+      "Content-Type": "application/json"
+    }
+  };
+
+  if (data) options.body = JSON.stringify(data);
+
+  const response = await fetch(API + path, options);
+  const result = await response.json();
+
+  if (!response.ok) throw new Error(result.error || "Ошибка сервера");
+
+  return result;
+}
+
+async function login() {
+  adminKey = document.getElementById("key").value.trim();
+
+  if (!adminKey) {
+    alert("Введите ключ");
+    return;
+  }
+
+  try {
+    await loadProducts();
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("panel").classList.remove("hidden");
+    document.getElementById("key").value = "";
+  } catch (error) {
+    adminKey = "";
+    alert("Не удалось войти. Проверьте ключ.");
+  }
+}
+
+async function loadProducts() {
+  const data = await api("/api/admin/products");
+  const box = document.getElementById("products");
+
+  box.innerHTML = data.products.map(function(p) {
+    return `
+      <div class="card">
+        <b>${safe(p.name)}</b>
+        <div class="small">ID: ${p.id} · ${p.active ? "Активен" : "Скрыт"}</div>
+        <input id="n${p.id}" value="${safe(p.name)}">
+        <input id="p${p.id}" type="number" value="${p.price}">
+        <input id="i${p.id}" value="${safe(p.image_url || "")}" placeholder="Ссылка на фото">
+        <div class="row">
+          <button onclick="saveProduct(${p.id})">Сохранить</button>
+          <button onclick="hideProduct(${p.id})">Скрыть</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function safe(value) {
+  return String(value).replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+
+async function addProduct() {
+  const name = document.getElementById("name").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const image_url = document.getElementById("image").value.trim();
+
+  if (!name || !Number.isFinite(price) || price < 0) {
+    alert("Проверьте название и цену");
+    return;
+  }
+
+  try {
+    await api("/api/admin/products", "POST", {
+      name: name,
+      price: price,
+      image_url: image_url
+    });
+
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("image").value = "";
+
+    await loadProducts();
+    alert("Товар добавлен!");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function saveProduct(id) {
+  try {
+    await api("/api/admin/products", "PUT", {
+      id: id,
+      name: document.getElementById("n" + id).value.trim(),
+      price: Number(document.getElementById("p" + id).value),
+      image_url: document.getElementById("i" + id).value.trim()
+    });
+
+    await loadProducts();
+    alert("Изменения сохранены!");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function hideProduct(id) {
+  if (!confirm("Скрыть этот товар из каталога?")) return;
+
+  try {
+    await api("/api/admin/products?id=" + id, "DELETE");
+    await loadProducts();
+    alert("Товар скрыт!");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function logout() {
+  adminKey = "";
+  document.getElementById("panel").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+}
+
+</script>
+</body>
+</html>
 
