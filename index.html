@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -6,32 +7,32 @@
 <title>Помидор</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#191a1d;color:white;
-font-family:Arial,sans-serif;padding:16px 16px 90px}
+body{margin:0;background:#191a1d;color:white;font-family:Arial;padding:18px 16px 100px}
 h1{font-size:30px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{background:#292b30;border-radius:16px;
-padding:12px;text-align:center}
-.pic{font-size:72px;padding:20px 0}
+.item{background:#292b30;border-radius:17px;padding:12px;text-align:center}
+.pic{font-size:65px;padding:15px}
 .name{font-size:18px;font-weight:bold}
-.price{margin:12px 0;color:#ffbc50}
-button{background:#ed3434;color:white;border:0;
-border-radius:10px;padding:12px;width:100%;font-size:16px}
-.cart{position:fixed;bottom:0;left:0;right:0;
-background:#292b30;padding:14px}
+.price{margin:12px;color:#ffbc50}
+button{background:#ed3434;color:white;border:0;border-radius:11px;padding:12px;width:100%;font-size:15px}
+.cart{position:fixed;bottom:0;left:0;right:0;background:#292b30;padding:14px}
+.secondary{background:#444}
+#status{margin-top:12px;color:#ffbc50}
 </style>
 </head>
 <body>
 <h1>🍅 Помидор</h1>
-<p>Магазин свежих фруктов</p>
+<p>Свежие фрукты для тебя</p>
 <h2>Каталог</h2>
 <div class="grid" id="catalog"></div>
+
 <div class="cart">
-<button onclick="showCart()">
-🛒 Корзина: <span id="count">0</span>
-</button>
+<button onclick="showCart()">🛒 Корзина: <span id="count">0</span></button>
 </div>
+
 <script>
+const API="https://pomidor-orders.dedede989.workers.dev";
+
 const products=[
 ["🍎","Яблоки",120],
 ["🍌","Бананы",150],
@@ -40,8 +41,11 @@ const products=[
 ["🍐","Груши",190],
 ["🍋","Лимоны",160]
 ];
-let cart=[];
+
+let cart={};
+
 const catalog=document.getElementById("catalog");
+
 products.forEach((p,i)=>{
 catalog.innerHTML+=`
 <div class="item">
@@ -51,15 +55,66 @@ catalog.innerHTML+=`
 <button onclick="add(${i})">В корзину</button>
 </div>`;
 });
+
 function add(i){
-cart.push(i);
-document.getElementById("count").textContent=cart.length;
+cart[i]=(cart[i]||0)+1;
+updateCount();
 }
+
+function updateCount(){
+document.getElementById("count").textContent=
+Object.values(cart).reduce((a,b)=>a+b,0);
+}
+
 function showCart(){
-if(!cart.length){alert("Корзина пуста");return}
-let total=cart.reduce((s,i)=>s+products[i][2],0);
-alert(cart.map(i=>products[i][1]+" — 1 кг").join("\n")
-+"\nИтого: "+total+" ₽");
+const entries=Object.entries(cart);
+if(!entries.length){
+alert("Корзина пуста");
+return;
+}
+
+let total=0;
+let message="ТВОЯ КОРЗИНА\n\n";
+
+entries.forEach(([i,q])=>{
+const p=products[i];
+total+=p[2]*q;
+message+=`${p[1]} — ${q} кг\n`;
+});
+
+message+=`\nИтого: ${total} ₽`;
+
+if(!confirm(message+"\n\nОформить заказ?"))return;
+
+sendOrder();
+}
+
+async function sendOrder(){
+const items=Object.entries(cart).map(([i,q])=>({
+name:products[i][1],
+qty:q
+}));
+
+try{
+const response=await fetch(API,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({items})
+});
+
+const result=await response.json();
+
+if(!response.ok||!result.success){
+throw new Error("Ошибка отправки");
+}
+
+alert("🍅 Заказ отправлен! Спасибо!");
+cart={};
+updateCount();
+
+}catch(error){
+alert("Не удалось отправить заказ. Попробуй позже.");
+}
 }
 </script>
 </body>
