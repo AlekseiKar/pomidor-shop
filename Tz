@@ -1,0 +1,98 @@
+
+const PRODUCTS = {
+  "Яблоки": 120,
+  "Бананы": 150,
+  "Апельсины": 180,
+  "Виноград": 250,
+  "Груши": 190,
+  "Лимоны": 160
+};
+
+const ORIGIN = "https://alekseikar.github.io";
+
+export default {
+  async fetch(request, env) {
+    const headers = {
+      "Access-Control-Allow-Origin": ORIGIN,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    };
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers });
+    }
+
+    if (request.method !== "POST" ||
+        request.headers.get("Origin") !== ORIGIN) {
+      return Response.json({ error: "Forbidden" }, {
+        status: 403, headers
+      });
+    }
+
+    try {
+      const body = await request.json();
+
+      const name = String(body.customer?.name || "").trim();
+      const phone = String(body.customer?.phone || "").trim();
+      const address = String(body.customer?.address || "").trim();
+
+      if (name.length < 2 || name.length > 60 ||
+          phone.length < 5 || phone.length > 30 ||
+          address.length < 5 || address.length > 200) {
+        throw new Error("Проверь данные покупателя");
+      }
+
+      if (!Array.isArray(body.items) ||
+          body.items.length === 0 || body.items.length > 30) {
+        throw new Error("Некорректный заказ");
+      }
+
+      let total = 0;
+      const lines = [];
+
+      for (const item of body.items) {
+        const price = PRODUCTS[item.name];
+        const qty = Number(item.qty);
+
+        if (!price || !Number.isInteger(qty) ||
+            qty < 1 || qty > 100) {
+          throw new Error("Некорректный товар");
+        }
+
+        total += price * qty;
+        lines.push(`${item.name}: ${qty} кг × ${price} ₽`);
+      }
+
+      const message =
+        "🍅 НОВЫЙ ЗАКАЗ — ПОМИДОР\n\n" +
+        "👤 Имя: " + name + "\n" +
+        "📞 Телефон: " + phone + "\n" +
+        "📍 Адрес: " + address + "\n\n" +
+        "🛒 ЗАКАЗ:\n" + lines.join("\n") +
+        "\n\n💰 Итого: " + total + " ₽";
+
+      const response = await fetch(
+        `https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: env.ADMIN_CHAT_ID,
+            text: message
+          })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Ошибка Telegram");
+      }
+
+      return Response.json({ success: true }, { headers });
+
+    } catch (error) {
+      return Response.json({
+        error: "Не удалось отправить заказ"
+      }, { status: 400, headers });
+    }
+  }
+};
