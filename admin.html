@@ -146,19 +146,20 @@ async function addProduct() {
 }
 
 async function saveProduct(id) {
-  try {
-    await api("/api/admin/products", "PUT", {
-      id: id,
-      name: document.getElementById("n" + id).value.trim(),
-      price: Number(document.getElementById("p" + id).value),
-      image_url: document.getElementById("i" + id).value.trim()
-    });
+try {
+await api("/api/admin/products", "PUT", {
+id: id,
+name: document.getElementById("n" + id).value.trim(),
+price: Number(document.getElementById("p" + id).value),
+image_url: document.getElementById("i" + id).value.trim(),
+description: document.getElementById("d" + id).value.trim()
+});
 
-    await loadProducts();
-    alert("Изменения сохранены!");
-  } catch (error) {
-    alert(error.message);
-  }
+await loadProducts();
+alert("Изменения сохранены!");
+} catch (error) {
+alert(error.message);
+}
 }
 
 async function hideProduct(id) {
