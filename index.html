@@ -90,40 +90,57 @@ document.getElementById("count").textContent=count;
 document.getElementById("total").textContent=total+" ₽";
 }
 
+
 async function showCart(){
-const entries=Object.entries(cart);
-if(!entries.length)return alert("Корзина пуста");
+  const entries=Object.entries(cart);
 
-let total=0;
-let message="ТВОЯ КОРЗИНА\n\n";
-entries.forEach(([i,q])=>{
-const p=products[i];
-total+=p[1]*q;
-message+=`${p[0]} — ${q} кг\n`;
-});
-message+=`\nИтого: ${total} ₽`;
+  if(!entries.length){
+    return alert("Корзина пуста");
+  }
 
-if(!confirm(message+"\n\nОтправить заказ?"))return;
+  const name=prompt("Как зовут покупателя?");
+  if(!name || name.trim().length<2) return;
 
-const items=entries.map(([i,q])=>({
-name:products[i][0],qty:q
-}));
+  const phone=prompt("Введите номер телефона:");
+  if(!phone || phone.trim().length<5) return;
 
-try{
-const r=await fetch(API,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({items})
-});
-const data=await r.json();
-if(!r.ok||!data.success)throw Error();
-alert("🍅 Заказ отправлен!");
-cart={};
-render();
-}catch(e){
-alert("Ошибка отправки заказа. Попробуй позже.");
+  const address=prompt("Введите адрес доставки:");
+  if(!address || address.trim().length<5) return;
+
+  const items=entries.map(([i,q])=>({
+    name:products[i][0],
+    qty:q
+  }));
+
+  try{
+    const r=await fetch(API,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        customer:{
+          name:name.trim(),
+          phone:phone.trim(),
+          address:address.trim()
+        },
+        items
+      })
+    });
+
+    const data=await r.json();
+
+    if(!r.ok || !data.success){
+      throw Error();
+    }
+
+    alert("🍅 Заказ успешно отправлен!");
+    cart={};
+    render();
+
+  }catch(e){
+    alert("Ошибка отправки заказа. Попробуй позже.");
+  }
 }
-}
+
 
 render();
 </script>
