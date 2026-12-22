@@ -95,6 +95,7 @@ async function loadProducts() {
         <input id="n${p.id}" value="${safe(p.name)}">
         <input id="p${p.id}" type="number" value="${p.price}">
         <input id="i${p.id}" value="${safe(p.image_url || "")}" placeholder="Ссылка на фото">
+        <textarea id="d${p.id}" placeholder="Описание товара">${safe(p.description || "")}</textarea>
         <div class="row">
           <button onclick="saveProduct(${p.id})">Сохранить</button>
           <button onclick="hideProduct(${p.id})">Скрыть</button>
