@@ -1,12 +1,66 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Помидор</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помидор</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#191a1d;color:white;
+font-family:Arial,sans-serif;padding:16px 16px 90px}
+h1{font-size:30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:#292b30;border-radius:16px;
+padding:12px;text-align:center}
+.pic{font-size:72px;padding:20px 0}
+.name{font-size:18px;font-weight:bold}
+.price{margin:12px 0;color:#ffbc50}
+button{background:#ed3434;color:white;border:0;
+border-radius:10px;padding:12px;width:100%;font-size:16px}
+.cart{position:fixed;bottom:0;left:0;right:0;
+background:#292b30;padding:14px}
+</style>
 </head>
 <body>
-  <h1>🍅 Помидор</h1>
-  <p>Магазин свежих фруктов</p>
+<h1>🍅 Помидор</h1>
+<p>Магазин свежих фруктов</p>
+<h2>Каталог</h2>
+<div class="grid" id="catalog"></div>
+<div class="cart">
+<button onclick="showCart()">
+🛒 Корзина: <span id="count">0</span>
+</button>
+</div>
+<script>
+const products=[
+["🍎","Яблоки",120],
+["🍌","Бананы",150],
+["🍊","Апельсины",180],
+["🍇","Виноград",250],
+["🍐","Груши",190],
+["🍋","Лимоны",160]
+];
+let cart=[];
+const catalog=document.getElementById("catalog");
+products.forEach((p,i)=>{
+catalog.innerHTML+=`
+<div class="item">
+<div class="pic">${p[0]}</div>
+<div class="name">${p[1]}</div>
+<div class="price">${p[2]} ₽/кг</div>
+<button onclick="add(${i})">В корзину</button>
+</div>`;
+});
+function add(i){
+cart.push(i);
+document.getElementById("count").textContent=cart.length;
+}
+function showCart(){
+if(!cart.length){alert("Корзина пуста");return}
+let total=cart.reduce((s,i)=>s+products[i][2],0);
+alert(cart.map(i=>products[i][1]+" — 1 кг").join("\n")
++"\nИтого: "+total+" ₽");
+}
+</script>
 </body>
 </html>
