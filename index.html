@@ -263,9 +263,10 @@ loadProducts();
     function openProduct(id) {
 const p = products.find(item => String(item.id) === String(id));
 if (!p) return;
-document.getElementById("productDetails").innerHTML =  {p.image_url ? `<img src="{escapeHTML(p.image_url)}" style="width:100%;max-height:300px;object-fit:contain"> : ""}
+document.getElementById("productDetails").innerHTML = `
+${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}">` :""}
 <h2>${escapeHTML(p.name)}</h2>
-<p>${Number(p.price)} ₽ / кг</p>
+<p>${Number(p.price)} ₽</p>
 <p>${escapeHTML(p.description || "Описание пока отсутствует")}</p>
 `;
 document.getElementById("productModal").style.display = "flex";
