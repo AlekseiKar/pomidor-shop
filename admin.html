@@ -33,7 +33,7 @@ button{border:0;border-radius:10px;padding:12px;background:#ed3939;color:white;f
   <input id="name" placeholder="Название товара">
   <input id="price" type="number" placeholder="Цена">
   <input id="image" placeholder="Ссылка на фотографию (https://...)">
-  <input id="newPhoto" type="file" accept="image/*">
+  <input id="newPhoto" type="file" accept="image/*" onchange="previewNewPhoto()">
   <button onclick="uploadNewPhoto()">📷 Загрузить фотографию</button>
     <div style="margin-top:12px">
   <img id="photoPreview" 
@@ -242,6 +242,19 @@ document.getElementById("newPhoto").addEventListener("change", function() {
   preview.src = URL.createObjectURL(file);
   preview.style.display = "block";
 });
+  function previewNewPhoto() {
+  const file = document.getElementById("newPhoto").files[0];
+  const preview = document.getElementById("photoPreview");
+
+  if (!file) {
+    preview.style.display = "none";
+    preview.removeAttribute("src");
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+}
 </script>
 </body>
 </html>
