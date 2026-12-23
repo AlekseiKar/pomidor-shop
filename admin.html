@@ -33,6 +33,8 @@ button{border:0;border-radius:10px;padding:12px;background:#ed3939;color:white;f
   <input id="name" placeholder="Название товара">
   <input id="price" type="number" placeholder="Цена">
   <input id="image" placeholder="Ссылка на фотографию (https://...)">
+  <input id="newPhoto" type="file" accept="image/*">
+  <button onclick="uploadNewPhoto()">📷 Загрузить фотографию</button>
   <button onclick="addProduct()">Добавить товар</button>
 
   <h3>Список товаров</h3>
@@ -116,7 +118,40 @@ function safe(value) {
     }[c];
   });
 }
+async function uploadPhoto(file) {
+  if (!file) throw new Error("Выбери фотографию");
 
+  const form = new FormData();
+  form.append("file", file);
+
+  const response = await fetch(API + "/api/admin/upload", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + adminKey
+    },
+    body: form
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Ошибка загрузки");
+  }
+
+  return result.image_url;
+}
+
+async function uploadNewPhoto() {
+  const file = document.getElementById("newPhoto").files[0];
+
+  try {
+    const url = await uploadPhoto(file);
+    document.getElementById("image").value = url;
+    alert("Фотография загружена!");
+  } catch (error) {
+    alert(error.message);
+  }
+}
 async function addProduct() {
   const name = document.getElementById("name").value.trim();
   const price = Number(document.getElementById("price").value);
