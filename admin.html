@@ -229,7 +229,19 @@ function logout() {
   document.getElementById("panel").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
 }
+document.getElementById("newPhoto").addEventListener("change", function() {
+  const file = this.files[0];
+  const preview = document.getElementById("photoPreview");
 
+  if (!file) {
+    preview.style.display = "none";
+    preview.src = "";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
 </script>
 </body>
 </html>
