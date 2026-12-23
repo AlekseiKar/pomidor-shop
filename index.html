@@ -163,7 +163,7 @@ const id = String(p.id);
 const image = p.image_url || "";
 return `
   <div class="item" onclick="openProduct('${id}')" style="cursor:pointer">
-    ${image ? '<img scr="${escapeHTML(image)}" class="product-photo" alt="${escapeHTML(p.name)}">` : ""}
+    ${image ? `<img scr="${escapeHTML(image)}" class="product-photo" alt="${escapeHTML(p.name)}">` : ""}
     <div class="info">
       <div class="name">${escapeHTML(p.name)}</div>
       <div class="description">${escapeHTML(p.description || '')}</div>
