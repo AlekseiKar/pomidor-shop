@@ -94,8 +94,9 @@ function render() {
     const id = String(p.id);
     const image = p.image_url || "";
 
-    return `
+   return `
   <div class="item">
+    ${image ? `<img src="${escapeHTML(image)}" class="product-photo" alt="${escapeHTML(p.name)}">` : ""}
     <div class="info">
       <div class="name">${escapeHTML(p.name)}</div>
       <div class="description">${escapeHTML(p.description || '')}</div>
