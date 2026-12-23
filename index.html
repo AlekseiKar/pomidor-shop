@@ -170,7 +170,7 @@ return `
       ${image ? '<img src="' + escapeHTML(image) + '" class="product-photo" alt="">' : ''}
       <div class="name">${escapeHTML(p.name)}</div>
       <div class="description">${escapeHTML(p.description || '')}</div>
-      <div class="price">${Number(p.price)} ₽ / кг</div>
+      <div class="price">${Number(p.price)} ₽ </div>
       <div class="controls" onclick="event.stopPropagation()">
         <button onclick="change('${id}',-1)">−</button>
         <span class="qty">${cart[id] || 0}</span>
