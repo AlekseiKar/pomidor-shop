@@ -179,7 +179,17 @@ async function addProduct() {
     alert(error.message);
   }
 }
+async function uploadProductPhoto(id) {
+  const file = document.getElementById("photo" + id).files[0];
 
+  try {
+    const url = await uploadPhoto(file);
+    document.getElementById("i" + id).value = url;
+    alert("Фото загружено! Теперь нажми «Сохранить».");
+  } catch (error) {
+    alert(error.message);
+  }
+}
 async function saveProduct(id) {
 try {
 await api("/api/admin/products", "PUT", {
